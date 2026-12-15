@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--
+  practice.html
+  The "AI Practice" page. Short, bite-sized practice with an AI teacher:
+    🍪 Today's Bite  - a 5-minute lesson every day
+    💬 Talk          - roleplay chat (food, interview, travel...) + recap
+    🎤 Speak         - say a sentence, see which words were heard (free)
+    ✍️ Writing       - AI fixes your writing and explains in Bangla
+    🧠 Word Quiz     - AI makes a quiz on any topic
+    ⚙️ Setup         - your API key, level and goal
+  The logic is in ai.js (talking to the AI) and practice.js (the screens).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Practice – এআই অনুশীলন</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="practice.css">
+</head>
+<body>
+
+  <header>
+    <h1>AI Practice <span class="bn">এআই দিয়ে অনুশীলন</span></h1>
+    <p class="center"><a href="index.html">◀ Back to Flashcards & Quiz</a></p>
+    <!-- Shown when there is no API key yet -->
+    <p id="key-warning" class="notice hidden">
+      To use the AI parts, add your API key in <b>⚙️ Setup</b>.
+      <span class="bn">AI ব্যবহার করতে ⚙️ Setup-এ API key দিন।</span>
+      🎤 Speak works without a key.
+    </p>
+  </header>
+
+  <nav class="wrap">
+    <button class="tab active" data-screen="bite">🍪 Today</button>
+    <button class="tab" data-screen="talk">💬 Talk</button>
+    <button class="tab" data-screen="speak">🎤 Speak</button>
+    <button class="tab" data-screen="writing">✍️ Write</button>
+    <button class="tab" data-screen="wordquiz">🧠 Words</button>
+    <button class="tab" data-screen="setup">⚙️ Setup</button>
+  </nav>
+
+  <main>
+    <!-- ===== Screen 1: Today's Bite (a 5-minute lesson) ===== -->
+    <section id="bite" class="screen active">
+      <h2>🍪 Today's bite <small class="bn">আজকের ছোট পাঠ</small></h2>
+      <p class="hint">One small lesson a day. 5 minutes is enough!</p>
+
+      <div class="bite-card">
+        <p class="bite-label">Topic</p>
+        <h3 id="bite-topic">…</h3>
+
+        <p class="bite-label">3 words</p>
+        <ul id="bite-words"></ul>
+
+        <p class="bite-label">1 useful sentence</p>
+        <p id="bite-phrase" class="bite-phrase"></p>
+        <button id="bite-listen" class="small-btn">🔊 Listen</button>
+      </div>
+
+      <h3>Your 3 steps today</h3>
+      <ol class="steps">
+        <li><b>Learn</b> the 3 words above. <span class="bn">শব্দগুলো শিখুন</span></li>
+        <li><b>Talk</b> with the AI about this topic, without worrying about mistakes. <span class="bn">ভুলের ভয় ছাড়া কথা বলুন</span></li>
+        <li><b>Get a recap</b>: your top 3 mistakes and better ways to say it. <span class="bn">শেষে ভুলগুলো দেখুন</span></li>
+      </ol>
+      <div class="buttons">
+        <button id="bite-start-talk" class="good big">Start talking ▶</button>
+      </div>
+      <p class="center small">Bites done: <b id="bite-count">0</b> · <button id="bite-new" class="link-btn">Show another topic</button></p>
+    </section>
+
+    <!-- ===== Screen 2: Talk (roleplay chat) ===== -->
+    <section id="talk" class="screen">
+      <h2>💬 Talk practice <small class="bn">কথোপকথন</small></h2>
+
+      <!-- Step A: choose a situation -->
+      <div id="talk-setup">
+        <p>Choose a situation. The AI plays the other person.</p>
+        <div id="scenario-list" class="scenario-grid"><!-- filled by practice.js --></div>
+      </div>
+
+      <!-- Step B: the chat -->
+      <div id="talk-chat" class="hidden">
+        <p class="center"><b id="talk-title"></b> · ⏱ <span id="talk-timer">10:00</span></p>
+        <div id="chat-box" class="chat-box"></div>
+
+        <div class="chat-input">
+          <button id="mic-btn" title="Speak instead of typing">🎤</button>
+          <input id="chat-text" type="text" placeholder="Type in English… (ইংরেজিতে লিখুন)">
+          <button id="send-btn" class="good">Send</button>
+        </div>
+        <label class="small"><input type="checkbox" id="auto-speak" checked> 🔊 Read AI replies out loud</label>
+        <label class="small"><input type="checkbox" id="show-hint"> 💡 Show me a Bangla hint after each reply</label>
+
+        <div class="buttons">
+          <button id="finish-talk-btn" class="good">Finish & get my recap ✔</button>
+          <button id="quit-talk-btn">Choose another situation</button>
+        </div>
+      </div>
+
+      <!-- Step C: the recap at the end -->
+      <div id="talk-recap" class="hidden">
+        <h3>📋 Your recap <span class="bn">আপনার ফলাফল</span></h3>
+        <div id="recap-box"></div>
+        <div class="buttons">
+          <button id="recap-again-btn" class="good">Practice again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen 3: Speak (pronunciation, free, no key) ===== -->
+    <section id="speak" class="screen">
+      <h2>🎤 Speak clearly <small class="bn">উচ্চারণ অনুশীলন</small></h2>
+      <p class="hint">Listen, then press 🎤 and say the sentence. Green words were heard correctly.
+        Works best in Chrome or Edge.</p>
+
+      <div class="bite-card">
+        <p id="speak-target" class="bite-phrase">…</p>
+        <p id="speak-bn" class="bn small"></p>
+        <div class="buttons">
+          <button id="speak-listen">🔊 Listen</button>
+          <button id="speak-slow">🐢 Slow</button>
+          <button id="speak-record" class="good">🎤 Say it</button>
+        </div>
+      </div>
+
+      <p id="speak-heard" class="center"></p>
+      <p id="speak-result" class="center big-text"></p>
+
+      <div class="buttons">
+        <button id="speak-next">Next sentence ▶</button>
+        <button id="speak-ai">✨ AI: give me a new sentence</button>
+      </div>
+      <p class="small center">This check uses your browser's free speech recognition.
+        It shows if your words are understood. It is not a full accent score.</p>
+    </section>
+
+    <!-- ===== Screen 4: Writing check ===== -->
+    <section id="writing" class="screen">
+      <h2>✍️ Writing check <small class="bn">লেখা সংশোধন</small></h2>
+      <p class="hint">Write a few sentences: an email, your day, a message. The AI fixes mistakes and explains why.</p>
+      <textarea id="writing-text" rows="6" placeholder="Example: Yesterday I go to market and buyed some fish."></textarea>
+      <div class="buttons">
+        <button id="writing-check-btn" class="good">Check my writing</button>
+      </div>
+      <div id="writing-result"></div>
+    </section>
+
+    <!-- ===== Screen 5: AI word quiz ===== -->
+    <section id="wordquiz" class="screen">
+      <h2>🧠 Word quiz <small class="bn">শব্দ কুইজ</small></h2>
+      <div id="wq-start">
+        <p>Pick a topic or type your own. The AI makes 5 questions at your level.</p>
+        <div id="wq-topics" class="scenario-grid"></div>
+        <div class="chat-input">
+          <input id="wq-custom" type="text" placeholder="Or type a topic, e.g. cricket, hospital">
+          <button id="wq-custom-btn" class="good">Start</button>
+        </div>
+      </div>
+
+      <div id="wq-box" class="hidden">
+        <p class="counter">Question <span id="wq-number">1</span> / <span id="wq-total">5</span> · Score: <span id="wq-score">0</span></p>
+        <h3 id="wq-question" class="center"></h3>
+        <div id="wq-options" class="options"></div>
+        <p id="wq-feedback" class="feedback"></p>
+        <p id="wq-explain" class="bn center"></p>
+        <button id="wq-next" class="hidden">Next ▶</button>
+      </div>
+
+      <div id="wq-result" class="hidden center">
+        <h3 id="wq-result-text"></h3>
+        <button id="wq-again" class="good big">New quiz</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen 6: Setup ===== -->
+    <section id="setup" class="screen">
+      <h2>⚙️ Setup <small class="bn">সেটআপ</small></h2>
+
+      <h3>About you</h3>
+      <label>My level
+        <select id="set-level">
+          <option value="beginner">Beginner (নতুন)</option>
+          <option value="intermediate">Intermediate (মাঝারি)</option>
+          <option value="advanced">Advanced (উন্নত)</option>
+        </select>
+      </label>
+      <label>My main goal
+        <select id="set-goal">
+          <option value="everyday conversation">Everyday conversation (প্রতিদিনের কথা)</option>
+          <option value="work and job interviews">Work & job interviews (চাকরি)</option>
+          <option value="IELTS exam">IELTS exam</option>
+          <option value="writing">Writing (লেখা)</option>
+        </select>
+      </label>
+
+      <h3>AI key</h3>
+      <label>Claude API key
+        <input id="set-key" type="password" placeholder="sk-ant-...">
+      </label>
+      <label>AI model
+        <select id="set-model"></select>
+      </label>
+      <div class="buttons">
+        <button id="set-save" class="good">Save</button>
+        <button id="set-test">Test the key</button>
+        <button id="set-clear" class="danger-light">Remove key</button>
+      </div>
+      <p id="set-status" class="center"></p>
+
+      <details open>
+        <summary><b>How to get a key, and what it costs</b> <span class="bn">(কী খরচ হবে)</span></summary>
+        <ol>
+          <li>Go to <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> and make an account.
+            This is separate from a claude.ai chat account.</li>
+          <li>Add credit (Billing). You pay only for what you use. There is no free plan for the API.</li>
+          <li>Create an API key, copy it, and paste it above.</li>
+        </ol>
+        <p><b>Rough cost of one 10-minute chat with recap</b> (about 20 messages):</p>
+        <ul id="cost-list"></ul>
+        <p class="small">These are estimates. Long chats cost more, because the whole conversation is sent each time.
+          You can see your real spending in the Console. Set a monthly limit there to stay safe.</p>
+        <p class="small">🔒 Your key is saved only in this browser. It is not in the app's files and not on GitHub.
+          Do not use this on a shared computer. <span class="bn">শেয়ার করা কম্পিউটারে key রাখবেন না।</span></p>
+      </details>
+    </section>
+  </main>
+
+  <footer>Your settings and progress are saved in this browser (localStorage).</footer>
+
+  <script src="ai.js"></script>
+  <script src="practice.js"></script>
+</body>
+</html>
