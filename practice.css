@@ -1,0 +1,71 @@
+/* practice.css
+   Extra styles for practice.html only.
+   The main colours come from style.css (--main, --good, --bad ...). */
+
+a { color: var(--main); }
+.center { text-align: center; }
+.small { font-size: 0.85em; color: #64748b; }
+.big-text { font-size: 1.2em; font-weight: bold; }
+h2 small { font-size: 0.6em; color: #64748b; font-weight: normal; }
+
+/* Tabs wrap onto two lines on small phones */
+nav.wrap { flex-wrap: wrap; }
+nav.wrap .tab { min-width: 30%; }
+
+/* A yellow box for notes and warnings */
+.notice {
+  background: #fef9c3; border-radius: 10px; padding: 10px 14px;
+  text-align: center;
+}
+.notice.error { background: #fee2e2; }
+.praise { background: #dcfce7; border-radius: 10px; padding: 10px 14px; }
+
+/* ----- Today's bite card ----- */
+.bite-card {
+  background: var(--card); border-radius: 16px; padding: 16px 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 12px 0;
+}
+.bite-label { margin: 10px 0 2px; font-size: 0.75em; text-transform: uppercase; color: #94a3b8; letter-spacing: 1px; }
+.bite-card h3 { margin: 0; color: var(--main); }
+.bite-card ul { margin: 4px 0; padding-left: 20px; }
+.bite-phrase { font-size: 1.3em; font-weight: bold; margin: 4px 0; }
+.steps li { margin-bottom: 6px; }
+.link-btn { background: none; color: var(--main); text-decoration: underline; padding: 0; font-size: 1em; }
+
+/* ----- Buttons to choose a situation or topic ----- */
+.scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.scenario-grid button { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+/* ----- Chat ----- */
+.chat-box {
+  background: var(--card); border-radius: 16px; padding: 12px;
+  height: 360px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.bubble { max-width: 85%; padding: 8px 12px; border-radius: 14px; white-space: pre-wrap; }
+.bubble.assistant { background: #e0e7ff; align-self: flex-start; }
+.bubble.user { background: var(--main); color: white; align-self: flex-end; }
+.bubble.system { background: #fef9c3; align-self: center; }
+.bubble.error { background: #fee2e2; align-self: center; }
+
+.chat-input { display: flex; gap: 6px; margin: 10px 0; }
+.chat-input input { flex: 1; }
+label { display: block; margin: 6px 0; }
+
+input[type="text"], input[type="password"], textarea, select {
+  width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px;
+  font-size: 1em; font-family: inherit;
+}
+.chat-input input[type="text"] { width: auto; }
+
+/* ----- Recap and writing results ----- */
+.recap-item {
+  background: var(--card); border-radius: 12px; padding: 8px 14px; margin: 6px 0;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.recap-item p { margin: 4px 0; }
+.wrong-text { color: var(--bad); }
+.right-text { color: var(--good); font-weight: bold; }
+
+button.danger-light { background: #fee2e2; color: var(--bad); }
+details { background: var(--card); border-radius: 12px; padding: 10px 14px; margin-top: 16px; }
