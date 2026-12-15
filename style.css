@@ -1,0 +1,105 @@
+/* style.css
+   All the colors and layout for the app.
+   Change the variables below to try a different color theme. */
+
+:root {
+  --main: #2563eb;      /* blue  */
+  --good: #16a34a;      /* green */
+  --bad: #dc2626;       /* red   */
+  --bg: #f1f5f9;        /* page background */
+  --card: #ffffff;
+  --text: #1e293b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Noto Sans Bengali", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.bn { font-family: "Noto Sans Bengali", "SolaimanLipi", sans-serif; }
+
+/* ----- Header ----- */
+header h1 { text-align: center; margin: 8px 0; color: var(--main); }
+header h1 .bn { display: block; font-size: 0.6em; color: #64748b; }
+
+.stats { display: flex; gap: 8px; justify-content: center; }
+.stat {
+  background: var(--card); border-radius: 12px; padding: 8px 14px;
+  text-align: center; font-size: 1.3em; font-weight: bold;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.stat small { display: block; font-size: 0.5em; font-weight: normal; color: #64748b; }
+
+/* ----- Tabs ----- */
+nav { display: flex; gap: 6px; margin: 16px 0; }
+.tab {
+  flex: 1; padding: 10px; border: none; border-radius: 10px;
+  background: #e2e8f0; cursor: pointer; font-size: 1em;
+}
+.tab.active { background: var(--main); color: white; }
+
+/* Only the active screen is visible */
+.screen { display: none; }
+.screen.active { display: block; }
+.hidden { display: none !important; }
+
+/* ----- Buttons ----- */
+button {
+  padding: 10px 16px; border: none; border-radius: 10px;
+  background: #cbd5e1; cursor: pointer; font-size: 1em;
+}
+button:hover { filter: brightness(0.95); }
+button.good { background: var(--good); color: white; }
+button.danger { background: var(--bad); color: white; margin-top: 20px; }
+button.big { font-size: 1.2em; padding: 14px 28px; }
+.small-btn { font-size: 0.8em; padding: 6px 12px; margin-top: 12px; }
+
+.buttons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+.hint, .counter { text-align: center; color: #64748b; }
+
+/* ----- Flashcard (with flip effect) ----- */
+.card { perspective: 1000px; height: 220px; cursor: pointer; margin: 10px 0; }
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform 0.5s; transform-style: preserve-3d;
+}
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-front, .card-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;      /* hides the side facing away */
+  background: var(--card); border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px; text-align: center;
+}
+.card-back { transform: rotateY(180deg); background: #eff6ff; }
+
+.word { font-size: 2.4em; font-weight: bold; color: var(--main); }
+.meaning { font-size: 2.2em; }
+.example { margin-top: 12px; font-style: italic; color: #475569; }
+
+/* ----- Quiz ----- */
+#quiz-start, #quiz-result { text-align: center; }
+#q-word { text-align: center; font-size: 2.2em; color: var(--main); }
+.options { display: grid; gap: 8px; }
+.options button { background: var(--card); font-size: 1.3em; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.options button.correct { background: var(--good); color: white; }
+.options button.wrong { background: var(--bad); color: white; }
+.feedback { text-align: center; font-weight: bold; min-height: 1.5em; }
+#next-q-btn { display: block; margin: 0 auto; }
+
+/* ----- Progress ----- */
+.bar { background: #e2e8f0; border-radius: 10px; height: 18px; overflow: hidden; }
+.bar-fill { background: var(--good); height: 100%; width: 0; transition: width 0.4s; }
+.word-list { columns: 2; padding-left: 20px; }
+
+footer { text-align: center; color: #94a3b8; font-size: 0.8em; margin-top: 30px; }

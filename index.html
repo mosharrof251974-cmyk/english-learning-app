@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--
+  index.html
+  The main page of the app. Open this file in any web browser to start.
+  It has three "screens" (sections). Only one is shown at a time.
+  The JavaScript in app.js switches between them.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn English – ইংরেজি শিখি</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== Header with progress stats ===== -->
+  <header>
+    <h1>Learn English <span class="bn">ইংরেজি শিখি</span></h1>
+    <div class="stats">
+      <div class="stat">🔥 <span id="streak">0</span><small>day streak</small></div>
+      <div class="stat">⭐ <span id="known-count">0</span><small>words known</small></div>
+      <div class="stat">🎯 <span id="best-score">0</span><small>best quiz</small></div>
+    </div>
+  </header>
+
+  <!-- ===== Navigation buttons ===== -->
+  <nav>
+    <button class="tab active" data-screen="flashcards">Flashcards</button>
+    <button class="tab" data-screen="quiz">Quiz</button>
+    <button class="tab" data-screen="progress">Progress</button>
+  </nav>
+
+  <main>
+    <!-- ===== Screen 1: Flashcards ===== -->
+    <section id="flashcards" class="screen active">
+      <p class="hint">Tap the card to see the Bangla meaning.</p>
+
+      <!-- The card flips when clicked (see .flipped in style.css) -->
+      <div id="card" class="card">
+        <div class="card-inner">
+          <div class="card-front">
+            <div id="card-word" class="word">word</div>
+            <button id="speak-btn" class="small-btn" title="Hear the word">🔊 Listen</button>
+          </div>
+          <div class="card-back">
+            <div id="card-meaning" class="meaning bn">অর্থ</div>
+            <div id="card-example" class="example">example</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="counter"><span id="card-number">1</span> / <span id="card-total">20</span></p>
+
+      <div class="buttons">
+        <button id="prev-btn">◀ Previous</button>
+        <button id="known-btn" class="good">I know it ✔</button>
+        <button id="next-btn">Next ▶</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen 2: Quiz ===== -->
+    <section id="quiz" class="screen">
+      <div id="quiz-start">
+        <p>Answer 10 questions. Choose the correct Bangla meaning.</p>
+        <button id="start-quiz-btn" class="good big">Start Quiz</button>
+      </div>
+
+      <div id="quiz-box" class="hidden">
+        <p class="counter">Question <span id="q-number">1</span> / 10 · Score: <span id="q-score">0</span></p>
+        <h2 id="q-word">word</h2>
+        <div id="options" class="options"><!-- answer buttons are added by app.js --></div>
+        <p id="feedback" class="feedback"></p>
+        <button id="next-q-btn" class="hidden">Next question ▶</button>
+      </div>
+
+      <div id="quiz-result" class="hidden">
+        <h2>Quiz finished!</h2>
+        <p id="result-text"></p>
+        <button id="restart-quiz-btn" class="good big">Try again</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen 3: Progress ===== -->
+    <section id="progress" class="screen">
+      <h2>Your progress</h2>
+      <p>Words known: <strong id="p-known">0</strong> of <strong id="p-total">0</strong></p>
+      <div class="bar"><div id="p-bar" class="bar-fill"></div></div>
+      <p>Quizzes taken: <strong id="p-quizzes">0</strong></p>
+      <p>Last study day: <strong id="p-last-day">–</strong></p>
+
+      <h3>Words you know</h3>
+      <ul id="known-list" class="word-list"></ul>
+
+      <button id="reset-btn" class="danger">Reset all progress</button>
+    </section>
+  </main>
+
+  <footer>Your progress is saved in this browser (localStorage).</footer>
+
+  <!-- Load the word list first, then the app logic -->
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
