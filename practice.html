@@ -3,7 +3,7 @@
   practice.html
   The "AI Practice" page. Short, bite-sized practice with an AI teacher:
     🍪 Today's Bite  - a 5-minute lesson every day
-    💬 Talk          - roleplay chat (food, interview, travel...) + recap
+    💬 Talk          - voice chat with an AI tutor or roleplay + recap
     🎤 Speak         - say a sentence, see which words were heard (free)
     ✍️ Writing       - AI fixes your writing and explains in Bangla
     🧠 Word Quiz     - AI makes a quiz on any topic
@@ -21,7 +21,7 @@
 <body>
 
   <header>
-    <h1>AI Practice <span class="bn">এআই দিয়ে অনুশীলন</span></h1>
+    <h1>AI Practice <span class="bn">এআই দিয়ে অনুশীলন</span></h1>
     <p class="center"><a href="index.html">◀ Back to Flashcards & Quiz</a></p>
     <!-- Shown when there is no API key yet -->
     <p id="key-warning" class="notice hidden">
@@ -61,11 +61,11 @@
       <h3>Your 3 steps today</h3>
       <ol class="steps">
         <li><b>Learn</b> the 3 words above. <span class="bn">শব্দগুলো শিখুন</span></li>
-        <li><b>Talk</b> with the AI about this topic, without worrying about mistakes. <span class="bn">ভুলের ভয় ছাড়া কথা বলুন</span></li>
+        <li><b>Talk</b> with the AI about this topic, without worrying about mistakes. <span class="bn">ভুলের ভয় ছাড়া কথা বলুন</span></li>
         <li><b>Get a recap</b>: your top 3 mistakes and better ways to say it. <span class="bn">শেষে ভুলগুলো দেখুন</span></li>
       </ol>
       <div class="buttons">
-        <button id="bite-start-talk" class="good big">Start talking ▶</button>
+        <button id="bite-start-talk" class="good big">📞 Start a voice chat ▶</button>
       </div>
       <p class="center small">Bites done: <b id="bite-count">0</b> · <button id="bite-new" class="link-btn">Show another topic</button></p>
     </section>
@@ -76,7 +76,7 @@
 
       <!-- Step A: choose a situation -->
       <div id="talk-setup">
-        <p>Choose a situation. The AI plays the other person.</p>
+        <p>Talk freely with your AI tutor, or choose a situation and the AI plays the other person.</p>
         <div id="scenario-list" class="scenario-grid"><!-- filled by practice.js --></div>
       </div>
 
@@ -85,11 +85,19 @@
         <p class="center"><b id="talk-title"></b> · ⏱ <span id="talk-timer">10:00</span></p>
         <div id="chat-box" class="chat-box"></div>
 
+        <!-- Voice mode: one big button. The AI talks, then listens to you. -->
+        <div id="voice-panel" class="voice-panel">
+          <button id="voice-orb" class="orb" title="Tap to talk">🎤</button>
+          <p id="voice-state" class="small">Tap the circle and speak</p>
+        </div>
+
         <div class="chat-input">
           <button id="mic-btn" title="Speak instead of typing">🎤</button>
           <input id="chat-text" type="text" placeholder="Type in English… (ইংরেজিতে লিখুন)">
           <button id="send-btn" class="good">Send</button>
         </div>
+        <label class="small"><input type="checkbox" id="voice-mode" checked> 📞 Hands-free voice mode (AI talks, then listens to you)</label>
+        <label class="small"><input type="checkbox" id="correct-me"> ✏️ Correct me as I go</label>
         <label class="small"><input type="checkbox" id="auto-speak" checked> 🔊 Read AI replies out loud</label>
         <label class="small"><input type="checkbox" id="show-hint"> 💡 Show me a Bangla hint after each reply</label>
 
@@ -222,7 +230,7 @@
         <p class="small">These are estimates. Long chats cost more, because the whole conversation is sent each time.
           You can see your real spending in the Console. Set a monthly limit there to stay safe.</p>
         <p class="small">🔒 Your key is saved only in this browser. It is not in the app's files and not on GitHub.
-          Do not use this on a shared computer. <span class="bn">শেয়ার করা কম্পিউটারে key রাখবেন না।</span></p>
+          Do not use this on a shared computer. <span class="bn">শেয়ার করা কম্পিউটারে key রাখবেন না।</span></p>
       </details>
     </section>
   </main>

@@ -14,7 +14,7 @@ Keep all files in one folder and double-click **index.html**. It opens in your b
 ## ✨ AI Practice page (practice.html)
 Open **practice.html** (or press the yellow link on the main page). Short, bite-sized practice:
 - **🍪 Today**: one small lesson a day: 3 words, 1 sentence, then talk about it.
-- **💬 Talk**: roleplay with the AI (ordering food, job interview, airport, doctor…). Type or press 🎤 to speak. A 10-minute timer, then **Finish & get my recap**: your top 3 mistakes, better words and more natural sentences, explained in Bangla.
+- **💬 Talk**: a voice chat with your AI tutor (free talk), or roleplay (ordering food, job interview, airport, doctor…). In **hands-free voice mode** you just speak: the AI answers out loud, then listens to you again. Or type instead. Turn on **✏️ Correct me as I go** for quick fixes during the chat. After 10 minutes, press **Finish & get my recap**: your top 3 mistakes, better words and more natural sentences, explained in Bangla.
 - **🎤 Speak**: listen to a sentence, say it, and see which words were understood. Free, no key needed (Chrome or Edge).
 - **✍️ Write**: paste an email or a few sentences. The AI corrects it and explains in Bangla.
 - **🧠 Words**: the AI makes a 5-question quiz on any topic.

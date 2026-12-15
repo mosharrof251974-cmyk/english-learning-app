@@ -4,7 +4,7 @@
 //   1. Small helpers (tabs, making HTML safely, your level)
 //   2. Voice: the browser speaks and listens (free, no key)
 //   3. 🍪 Today's bite
-//   4. 💬 Talk (roleplay chat + recap)
+//   4. 💬 Talk (voice chat with a tutor or roleplay + recap)
 //   5. 🎤 Speak (pronunciation check)
 //   6. ✍️ Writing check
 //   7. 🧠 Word quiz
@@ -70,13 +70,21 @@ function shuffle(list) {
 // ===== 2. Voice (speaking and listening) ==================
 
 // The browser reads text out loud. rate 1 = normal, 0.7 = slow.
-function speak(text, rate) {
-  if (!("speechSynthesis" in window)) return;
+// onDone (optional) is a function that runs when the speaking ends.
+function speak(text, rate, onDone) {
+  if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
   speechSynthesis.cancel(); // stop anything that is still talking
   const speech = new SpeechSynthesisUtterance(text);
   speech.lang = "en-US";
   speech.rate = rate || 1;
+  if (onDone) speech.onend = onDone;
   speechSynthesis.speak(speech);
+}
+
+// AI replies can have extra lines (✏️ correction, 💡 Bangla hint).
+// We only read the first part, the normal English reply, out loud.
+function mainReply(text) {
+  return text.split("✏️")[0].split("💡")[0].trim();
 }
 
 // The browser listens to your voice and returns the words it heard.
@@ -108,24 +116,24 @@ function listen() {
 const BITES = [
   { topic: "Ordering food", role: "a friendly waiter in a restaurant in Dhaka",
     words: [["menu", "খাবারের তালিকা"], ["order", "অর্ডার করা"], ["bill", "বিল"]],
-    phrase: "Could I have a plate of chicken biryani, please?", bn: "আমি কি এক প্লেট চিকেন বিরিয়ানি পেতে পারি?" },
+    phrase: "Could I have a plate of chicken biryani, please?", bn: "আমি কি এক প্লেট চিকেন বিরিয়ানি পেতে পারি?" },
   { topic: "Talking about your day", role: "a kind friend who asks about the learner's day",
     words: [["busy", "ব্যস্ত"], ["tired", "ক্লান্ত"], ["finish", "শেষ করা"]],
     phrase: "Today was busy, but I finished my work.", bn: "আজ ব্যস্ত দিন ছিল, কিন্তু আমি কাজ শেষ করেছি।" },
   { topic: "Job interview", role: "a polite job interviewer for an office job",
     words: [["experience", "অভিজ্ঞতা"], ["skill", "দক্ষতা"], ["team", "দল"]],
-    phrase: "I have two years of experience in sales.", bn: "আমার বিক্রয়ে দুই বছরের অভিজ্ঞতা আছে।" },
+    phrase: "I have two years of experience in sales.", bn: "আমার বিক্রয়ে দুই বছরের অভিজ্ঞতা আছে।" },
   { topic: "At the airport", role: "an airline check-in staff member at the airport",
     words: [["passport", "পাসপোর্ট"], ["luggage", "মালপত্র"], ["gate", "গেট"]],
-    phrase: "Where is gate number five?", bn: "পাঁচ নম্বর গেট কোথায়?" },
+    phrase: "Where is gate number five?", bn: "পাঁচ নম্বর গেট কোথায়?" },
   { topic: "Shopping for clothes", role: "a shopkeeper in a clothes shop",
     words: [["size", "মাপ"], ["price", "দাম"], ["try on", "পরে দেখা"]],
-    phrase: "Can I try this shirt in a bigger size?", bn: "আমি কি এই শার্টটা বড় মাপে পরে দেখতে পারি?" },
+    phrase: "Can I try this shirt in a bigger size?", bn: "আমি কি এই শার্টটা বড় মাপে পরে দেখতে পারি?" },
   { topic: "At the doctor", role: "a caring doctor talking to a patient",
     words: [["fever", "জ্বর"], ["headache", "মাথাব্যথা"], ["medicine", "ওষুধ"]],
     phrase: "I have had a fever since yesterday.", bn: "গতকাল থেকে আমার জ্বর।" },
   { topic: "Asking for directions", role: "a helpful person on the street",
-    words: [["straight", "সোজা"], ["turn left", "বাঁয়ে ঘোরা"], ["near", "কাছে"]],
+    words: [["straight", "সোজা"], ["turn left", "বাঁয়ে ঘোরা"], ["near", "কাছে"]],
     phrase: "Excuse me, how do I get to the bus station?", bn: "মাফ করবেন, বাস স্টেশনে কীভাবে যাব?" },
   { topic: "Making a phone call", role: "a receptionist answering the phone at a company",
     words: [["speak to", "কথা বলা"], ["call back", "আবার ফোন করা"], ["message", "বার্তা"]],
@@ -174,9 +182,15 @@ let chatHistory = [];    // all messages: { role: "user"/"assistant", content: "
 let timerId = null;
 let secondsLeft = 0;
 
-// Fill the list of situation buttons (one for each bite topic)
+// Free talk: no fixed situation, just a friendly tutor who chats with you
+const FREE_TALK = {
+  topic: "🗣 Free talk with my tutor",
+  role: "a warm, patient English tutor. Chat about anything: the learner's day, family, work, hobbies, food or dreams. Be curious about their life"
+};
+
+// Fill the list of situation buttons: free talk first, then each bite topic
 const scenarioList = document.getElementById("scenario-list");
-BITES.forEach(function (b) {
+[FREE_TALK].concat(BITES).forEach(function (b) {
   const btn = el("button", b.topic);
   btn.addEventListener("click", () => startTalk(b));
   scenarioList.appendChild(btn);
@@ -191,6 +205,8 @@ function startTalk(scenario) {
   document.getElementById("talk-title").textContent = scenario.topic;
   document.getElementById("chat-box").innerHTML = "";
   startTimer();
+  updateVoicePanel();
+  setVoiceState("idle");
 
   // The AI says the first line
   sendToAI();
@@ -199,15 +215,20 @@ function startTalk(scenario) {
 // The instructions that tell the AI how to behave in the roleplay
 function talkSystemPrompt() {
   const hint = document.getElementById("show-hint").checked;
+  const correct = document.getElementById("correct-me").checked;
   return learnerInfo() +
     `You are role-playing as ${talkScenario.role}. Topic: "${talkScenario.topic}". ` +
     `Stay in your role. Keep each reply to 1-3 short sentences, then ask the learner a simple question so the chat continues. ` +
-    `Do NOT correct mistakes during the chat (we give a recap at the end). If the learner seems stuck, gently help with an easier question. ` +
+    `Talk like a real person in a spoken conversation: no lists, no emojis, no long explanations. ` +
+    (correct ? "" : `Do NOT correct mistakes during the chat (we give a recap at the end). `) +
+    `If the learner seems stuck, gently help with an easier question. ` +
+    (correct ? `If the learner's last message has a mistake, add a new line after your reply that starts with "✏️ Better:" and gives the corrected sentence. ` : "") +
     (hint ? `After your reply, add a new line that starts with "💡" and gives a short Bangla translation of your reply.` : "");
 }
 
 async function sendToAI() {
   const typing = addBubble("assistant", "…typing");
+  setVoiceState("thinking");
   try {
     // The API needs the first message to be from the user, so we add a
     // hidden "start" message when the chat is empty.
@@ -219,11 +240,24 @@ async function sendToAI() {
     if (chatHistory.length === 0) chatHistory.push(messages[0]);
     chatHistory.push({ role: "assistant", content: reply });
     addBubble("assistant", reply);
-    // Read the English part out loud (not the Bangla hint)
-    if (document.getElementById("auto-speak").checked) speak(reply.split("💡")[0]);
+    replyArrived(reply);
   } catch (error) {
     typing.remove();
     addBubble("error", error.message);
+    setVoiceState("idle");
+  }
+}
+
+// What happens after the AI answers:
+//  - voice mode on:  the AI says its reply, then listens to you again
+//  - voice mode off: the AI says its reply (if 🔊 is on), then waits
+function replyArrived(reply) {
+  if (voiceModeOn()) {
+    setVoiceState("speaking");
+    speak(mainReply(reply), 1, startVoiceListening);
+  } else {
+    setVoiceState("idle");
+    if (document.getElementById("auto-speak").checked) speak(mainReply(reply));
   }
 }
 
@@ -265,6 +299,63 @@ document.getElementById("mic-btn").addEventListener("click", async function () {
   micBtn.textContent = "🎤";
 });
 
+// ----- Hands-free voice mode -----
+// The big round button shows what is happening:
+//   idle 🎤 → listening 👂 → thinking 💭 → speaking 🔊 → listening 👂 ...
+const VOICE_STATES = {
+  idle:      { icon: "🎤", text: "Tap the circle and speak" },
+  listening: { icon: "👂", text: "Listening… speak now (বলুন)" },
+  thinking:  { icon: "💭", text: "Thinking…" },
+  speaking:  { icon: "🔊", text: "AI is talking… (tap to stop)" }
+};
+let voiceState = "idle";
+
+function voiceModeOn() {
+  return document.getElementById("voice-mode").checked && SpeechRecognition &&
+         !document.getElementById("talk-chat").classList.contains("hidden") && secondsLeft > 0;
+}
+
+function setVoiceState(state) {
+  voiceState = state;
+  document.getElementById("voice-orb").textContent = VOICE_STATES[state].icon;
+  document.getElementById("voice-orb").className = "orb " + state;
+  document.getElementById("voice-state").textContent = VOICE_STATES[state].text;
+}
+
+async function startVoiceListening() {
+  if (!voiceModeOn()) { setVoiceState("idle"); return; }
+  setVoiceState("listening");
+  try {
+    const heard = await listen();
+    document.getElementById("chat-text").value = heard;
+    sendUserText();
+  } catch (error) {
+    // Silence or no microphone: stop and wait for a tap
+    setVoiceState("idle");
+    document.getElementById("voice-state").textContent = "I didn't hear you. Tap the circle to try again.";
+  }
+}
+
+// Tapping the circle: stop the AI if it is talking, otherwise start listening
+document.getElementById("voice-orb").addEventListener("click", function () {
+  if (voiceState === "speaking") { speechSynthesis.cancel(); setVoiceState("idle"); return; }
+  if (voiceState === "idle") {
+    if (!SpeechRecognition) { addBubble("error", "Your browser cannot listen. Please use Chrome or Edge, or type instead."); return; }
+    document.getElementById("voice-mode").checked = true;
+    startVoiceListening();
+  }
+});
+
+// Show the big circle only when voice mode is on
+function updateVoicePanel() {
+  const on = document.getElementById("voice-mode").checked && SpeechRecognition;
+  document.getElementById("voice-panel").classList.toggle("hidden", !on);
+}
+document.getElementById("voice-mode").addEventListener("change", function () {
+  updateVoicePanel();
+  if (!this.checked) { speechSynthesis.cancel(); setVoiceState("idle"); }
+});
+
 // The 10-minute timer. When time is up, we suggest the recap.
 function startTimer() {
   clearInterval(timerId);
@@ -275,7 +366,8 @@ function startTimer() {
     showTime();
     if (secondsLeft <= 0) {
       clearInterval(timerId);
-      addBubble("system", "⏰ 10 minutes done! Press “Finish & get my recap”. (সময় শেষ!)");
+      setVoiceState("idle");
+      addBubble("system", "⏰ 10 minutes done! Press “Finish & get my recap”. (সময় শেষ!)");
     }
   }, 1000);
 }
@@ -381,12 +473,12 @@ function showRecap(box, recap) {
 // Sentences to practise. You can add your own here!
 const SPEAK_SENTENCES = [
   { en: "I would like a cup of tea.", bn: "আমি এক কাপ চা চাই।" },
-  { en: "Where is the nearest bus stop?", bn: "সবচেয়ে কাছের বাস স্টপ কোথায়?" },
+  { en: "Where is the nearest bus stop?", bn: "সবচেয়ে কাছের বাস স্টপ কোথায়?" },
   { en: "Thank you very much for your help.", bn: "আপনার সাহায্যের জন্য অনেক ধন্যবাদ।" },
-  { en: "My name is Rahim and I live in Dhaka.", bn: "আমার নাম রহিম এবং আমি ঢাকায় থাকি।" },
-  { en: "Could you speak more slowly, please?", bn: "দয়া করে একটু ধীরে বলবেন?" },
-  { en: "I think this is a very good idea.", bn: "আমার মনে হয় এটা খুব ভালো আইডিয়া।" },
-  { en: "The weather is very hot today.", bn: "আজ আবহাওয়া খুব গরম।" },
+  { en: "My name is Rahim and I live in Dhaka.", bn: "আমার নাম রহিম এবং আমি ঢাকায় থাকি।" },
+  { en: "Could you speak more slowly, please?", bn: "দয়া করে একটু ধীরে বলবেন?" },
+  { en: "I think this is a very good idea.", bn: "আমার মনে হয় এটা খুব ভালো আইডিয়া।" },
+  { en: "The weather is very hot today.", bn: "আজ আবহাওয়া খুব গরম।" },
   { en: "I am learning English every day.", bn: "আমি প্রতিদিন ইংরেজি শিখছি।" }
 ];
 let speakIndex = 0;
@@ -672,3 +764,4 @@ showCosts();
 updateKeyWarning();
 showBite();
 showSpeakSentence();
+updateVoicePanel();

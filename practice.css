@@ -69,3 +69,21 @@ input[type="text"], input[type="password"], textarea, select {
 
 button.danger-light { background: #fee2e2; color: var(--bad); }
 details { background: var(--card); border-radius: 12px; padding: 10px 14px; margin-top: 16px; }
+
+/* ----- Voice mode: the big round button ----- */
+.voice-panel { text-align: center; margin: 12px 0 4px; }
+.orb {
+  width: 96px; height: 96px; border-radius: 50%; font-size: 2.4em;
+  background: var(--main); color: white;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.4);
+}
+.orb.listening { background: var(--good); animation: pulse 1.2s infinite; }
+.orb.thinking  { background: #a855f7; }
+.orb.speaking  { background: #f59e0b; animation: pulse 1.6s infinite; }
+.voice-panel p { margin: 6px 0 0; }
+
+/* Grows and shrinks a little, so you can see it is active */
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
